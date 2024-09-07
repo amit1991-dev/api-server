@@ -305,7 +305,11 @@ const server = http.createServer(app);
 
 
 // socketServer.listen(port+2);
-server.listen(port);
-console.log("NEONED71 API Server started at port:"+port);
+// server.listen(port);
+// console.log("NEONED71 API Server started at port:"+port);
 
 
+// Listen on all IPv6 addresses (represented by '::') on the specified port
+server.listen(port, '::', () => {
+    console.log(`NEONED71 API Server listening on all IPv6 addresses (::) on port: ${port}`);
+  });
