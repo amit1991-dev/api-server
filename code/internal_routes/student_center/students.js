@@ -1706,42 +1706,93 @@ function calculateQuestionInteger(question,scheme,marked_answer)
 
 
 
-function calculateQuestionMCQ(question,scheme,marked_answer)
-{
+// function calculateQuestionMCQ(question,scheme,marked_answer)
+// {
+//     let correct_answer = question.correct_answer;
+//     marked_answer = marked_answer;
+//     let marks_obtained=0,correctly_marked=false;
+//     let failed=false;
+//     let matchedAnswers = 0;
+//     for(var i=0;i<marked_answer.length;i++){
+//         let index = correct_answer.indexOf(marked_answer[i]);
+//         if(index<0){
+//             failed = true;
+//             break;
+//         }
+//         else{
+//             matchedAnswers++;
+//             correct_answer.splice(index,1);
+//         }
+//     }
+
+//     if(!failed && (correct_answer.length>0 && question.subtype=="partial")){
+
+//         // marks_obtained = Math.floor(scheme.positive_marks/2);
+//         marks_obtained = matchedAnswers;
+//         correctly_marked = false;
+//     }
+//     else if(failed){
+//         marks_obtained = (-1)*scheme.negative_marks;
+//         correctly_marked = false;
+//     }
+//     else
+//     {
+//         marks_obtained = scheme.positive_marks;
+//         correctly_marked = true;
+//     }
+//     return {marks_obtained,correctly_marked};
+// }
+
+
+//golu mcq
+
+function calculateQuestionMCQ(question, scheme, marked_answer) {
     let correct_answer = question.correct_answer;
-    marked_answer = marked_answer;
-    let marks_obtained=0,correctly_marked=false;
-    let failed=false;
-    let matchedAnswers = 0;
-    for(var i=0;i<marked_answer.length;i++){
-        let index = correct_answer.indexOf(marked_answer[i]);
-        if(index<0){
-            failed = true;
-            break;
-        }
-        else{
-            matchedAnswers++;
-            correct_answer.splice(index,1);
-        }
-    }
-
-    if(!failed && (correct_answer.length>0 && question.subtype=="partial")){
-
-        // marks_obtained = Math.floor(scheme.positive_marks/2);
-        marks_obtained = matchedAnswers;
-        correctly_marked = false;
-    }
-    else if(failed){
-        marks_obtained = (-1)*scheme.negative_marks;
-        correctly_marked = false;
-    }
-    else
-    {
+    let marks_obtained = 0,
+      correctly_marked = false;
+    let markedAnswerCount = marked_answer ? marked_answer.length : 0; // Handle cases where marked_answer might be undefined
+  
+    // Sort answers for easier comparison later
+    correct_answer.sort();
+    marked_answer && marked_answer.sort(); // Only sort if marked_answer is defined
+  
+    // Check if all marked answers are correct
+    let allMarkedCorrect =
+      marked_answer &&
+      marked_answer.every((answer) => correct_answer.includes(answer));
+  
+    if (markedAnswerCount === 0) {
+      // Zero marks if none chosen
+      marks_obtained = 0;
+    } else if (allMarkedCorrect) {
+      if (markedAnswerCount === correct_answer.length) {
+        // Full marks if all correct options are chosen
         marks_obtained = scheme.positive_marks;
         correctly_marked = true;
+      } else {
+        // Partial marks based on how many correct options were chosen
+        switch (markedAnswerCount) {
+          case 1:
+            marks_obtained = 1;
+            break;
+          case 2:
+            marks_obtained = 2;
+            break;
+          case 3:
+            marks_obtained = 3;
+            break;
+        }
+      }
+    } else {
+      // Negative marks if any incorrect option is chosen
+      marks_obtained = -1 * scheme.negative_marks;
     }
-    return {marks_obtained,correctly_marked};
-}
+  
+    return { marks_obtained, correctly_marked };
+  }
+  
+  
+//golu mcq
 
 function calculateQuestionComprehension(question,scheme,marked_answer)
 {
